@@ -25,4 +25,12 @@ class Station {
       isTerminus: json['isTerminus'] ?? false,
     );
   }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Station && other.id == id;
+
+  @override
+  int get hashCode => id.hashCode;
 }

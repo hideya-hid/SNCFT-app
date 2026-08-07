@@ -4,6 +4,7 @@ import 'config/app_config.dart';
 import 'services/live_gps_service.dart';
 import 'providers/favorites_provider.dart';
 import 'screens/home_screen.dart';
+import 'services/database_helper.dart';
 
 void main() {
   runApp(
@@ -26,7 +27,6 @@ class SNCFTApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'SNCFT Suivi',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         brightness: Brightness.light,
@@ -62,9 +62,16 @@ class _AppRootState extends State<_AppRoot> {
   @override
   void initState() {
     super.initState();
-    // Initialize favorites with default ID 1 (offline single-user mode)
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<FavoritesProvider>().loadFavorites(AppConfig.offlineUserId);
+    // Wait explicitly for sqflite database initialization
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      try {
+        await DatabaseHelper.instance.database;
+        if (mounted) {
+          context.read<FavoritesProvider>().loadFavorites(AppConfig.offlineUserId);
+        }
+      } catch (e) {
+        debugPrint('Failed to load favorites: $e');
+      }
     });
   }
 

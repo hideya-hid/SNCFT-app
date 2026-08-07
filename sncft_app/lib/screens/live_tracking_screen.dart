@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
@@ -58,94 +58,71 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen>
     showModalBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
       backgroundColor: const Color(0xFF0F172A),
       builder: (sheetContext) {
-        return Consumer<FavoritesProvider>(
-          builder: (context, favs, child) {
-            final isFav = favs.isTrainFavorite(train.id);
-            return Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
+        return Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
                 children: [
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color:
-                              const Color(0xFFF59E0B).withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: const Icon(Icons.train,
-                            color: Color(0xFFF59E0B), size: 24),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              train.id,
-                              style: const TextStyle(
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.white),
-                            ),
-                            Text(
-                              'En route vers ${train.destination}',
-                              style: const TextStyle(
-                                  color: Colors.grey, fontSize: 13),
-                            ),
-                          ],
-                        ),
-                      ),
-                      IconButton(
-                        icon: Icon(
-                          isFav ? Icons.favorite : Icons.favorite_border,
-                          color: isFav ? const Color(0xFFEF4444) : Colors.white,
-                        ),
-                        onPressed: () async {
-                          final route =
-                              '${train.lastStation} → ${train.destination}';
-                          final added = await favs.toggleTrainFavorite(
-                            AppConfig.offlineUserId,
-                            train.id,
-                            route,
-                            '00:00',
-                            '00:00',
-                          );
-                          if (sheetContext.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(added
-                                    ? '${train.id} ajouté aux favoris'
-                                    : '${train.id} retiré des favoris'),
-                                behavior: SnackBarBehavior.floating,
-                                duration: const Duration(seconds: 2),
-                              ),
-                            );
-                          }
-                        },
-                      ),
-                    ],
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF59E0B).withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(
+                      Icons.train,
+                      color: Color(0xFFF59E0B),
+                      size: 24,
+                    ),
                   ),
-                  const SizedBox(height: 20),
-                  _infoRow('Statut', train.status,
-                      isStatus: true, status: train.status),
-                  const SizedBox(height: 10),
-                  _infoRow('Vitesse', '${train.speed.toStringAsFixed(0)} km/h'),
-                  const SizedBox(height: 10),
-                  _infoRow('Dernière gare', train.lastStation),
-                  const SizedBox(height: 10),
-                  _infoRow('Destination', train.destination),
-                  const SizedBox(height: 16),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          train.id,
+                          style: const TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                        ),
+                        Text(
+                          'En route vers ${train.destination}',
+                          style: const TextStyle(
+                            color: Colors.grey,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ],
               ),
-            );
-          },
+              const SizedBox(height: 20),
+              _infoRow(
+                'Statut',
+                train.status,
+                isStatus: true,
+                status: train.status,
+              ),
+              const SizedBox(height: 10),
+              _infoRow('Vitesse', '${train.speed.toStringAsFixed(0)} km/h'),
+              const SizedBox(height: 10),
+              _infoRow('Dernière gare', train.lastStation),
+              const SizedBox(height: 10),
+              _infoRow('Destination', train.destination),
+              const SizedBox(height: 16),
+            ],
+          ),
         );
       },
     );
@@ -155,7 +132,8 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen>
     showModalBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
       backgroundColor: const Color(0xFF0F172A),
       builder: (sheetContext) {
         return Consumer<FavoritesProvider>(
@@ -190,14 +168,21 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen>
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(station.name,
-                                style: const TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.white)),
-                            Text(station.nameAr,
-                                style: const TextStyle(
-                                    color: Colors.grey, fontSize: 15)),
+                            Text(
+                              station.name,
+                              style: const TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                              ),
+                            ),
+                            Text(
+                              station.nameAr,
+                              style: const TextStyle(
+                                color: Colors.grey,
+                                fontSize: 15,
+                              ),
+                            ),
                           ],
                         ),
                       ),
@@ -209,9 +194,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen>
                         onPressed: () async {
                           final lineName = _selectedLine == 'banlieue'
                               ? 'Banlieue Sud'
-                              : _selectedLine
-                                  .toUpperCase()
-                                  .replaceAll('-', ' ');
+                              : _selectedLine.toUpperCase().replaceAll('-', ' ');
                           final added = await favs.toggleStationFavorite(
                             AppConfig.offlineUserId,
                             station.name,
@@ -221,9 +204,11 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen>
                           if (sheetContext.mounted) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
-                                content: Text(added
-                                    ? '${station.name} ajoutée aux favoris'
-                                    : '${station.name} retirée des favoris'),
+                                content: Text(
+                                  added
+                                      ? '${station.name} ajoutée aux favoris'
+                                      : '${station.name} retirée des favoris',
+                                ),
                                 behavior: SnackBarBehavior.floating,
                                 duration: const Duration(seconds: 2),
                               ),
@@ -237,16 +222,21 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen>
                   if (station.isTerminus)
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 6),
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
                       decoration: BoxDecoration(
                         color: const Color(0xFFF59E0B).withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: const Text('Gare Terminus',
-                          style: TextStyle(
-                              color: Color(0xFFF59E0B),
-                              fontWeight: FontWeight.bold,
-                              fontSize: 13)),
+                      child: const Text(
+                        'Gare Terminus',
+                        style: TextStyle(
+                          color: Color(0xFFF59E0B),
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                        ),
+                      ),
                     ),
                   const SizedBox(height: 12),
                   _infoRow('Latitude', station.lat.toStringAsFixed(4)),
@@ -286,30 +276,37 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen>
     final currentStations = LinesData.allLines[_selectedLine]!;
 
     final currentTrains = gpsService.trains.values.where((t) {
-      if (_selectedLine == 'banlieue')
+      if (_selectedLine == 'banlieue') {
         return !t.id.startsWith('GL') &&
             !t.id.startsWith('NO') &&
             !t.id.startsWith('BIZ');
-      if (_selectedLine == 'gl-tozeur')
+      }
+      if (_selectedLine == 'gl-tozeur') {
         return t.id.startsWith('GL') &&
             (t.destination.toLowerCase().contains('tozeur') ||
                 t.lastStation.toLowerCase().contains('tozeur') ||
                 t.id == 'GL-5/57' ||
                 t.id == 'GL-5/90');
-      if (_selectedLine == 'gl-gabes')
+      }
+      if (_selectedLine == 'gl-gabes') {
         return t.id.startsWith('GL') &&
             (t.destination.toLowerCase().contains('gabès') ||
                 t.lastStation.toLowerCase().contains('gabès') ||
                 t.id == 'GL-5/73');
-      if (_selectedLine == 'no-annaba')
+      }
+      if (_selectedLine == 'no-annaba') {
         return t.id.startsWith('NO') &&
             (t.destination.toLowerCase().contains('annaba') ||
                 t.id == 'NO-TM1' ||
                 t.id == 'NO-TM2');
-      if (_selectedLine == 'no-ghardimaou')
+      }
+      if (_selectedLine == 'no-ghardimaou') {
         return t.id.startsWith('NO') &&
             !t.destination.toLowerCase().contains('annaba');
-      if (_selectedLine == 'biz') return t.id.startsWith('BIZ');
+      }
+      if (_selectedLine == 'biz') {
+        return t.id.startsWith('BIZ');
+      }
       return false;
     }).toList();
 
@@ -331,6 +328,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen>
                 subdomains: const ['a', 'b', 'c', 'd'],
                 userAgentPackageName: 'com.sncft.app',
                 maxNativeZoom: 18,
+                retinaMode: RetinaMode.isHighDensity(context),
               ),
               PolylineLayer(
                 polylines: [
@@ -352,23 +350,25 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen>
                           width: 28,
                           height: 28,
                           child: GestureDetector(
-                            onTap: () => _showStationBottomSheet(context, s),
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: const Color(0xFF0F172A)
-                                    .withValues(alpha: 0.85),
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: s.isTerminus
-                                      ? const Color(0xFFF59E0B)
-                                      : _getLineColor(_selectedLine),
-                                  width: 2.5,
-                                ),
-                              ),
-                              child: const Icon(Icons.location_on,
-                                  size: 14, color: Colors.white),
-                            ),
+                      onTap: () => _showStationBottomSheet(context, s),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF0F172A).withValues(alpha: 0.85),
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: s.isTerminus
+                                ? const Color(0xFFF59E0B)
+                                : _getLineColor(_selectedLine),
+                            width: 2.5,
                           ),
+                        ),
+                        child: const Icon(
+                          Icons.location_on,
+                          size: 14,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
                         ))
                     .toList(),
               ),

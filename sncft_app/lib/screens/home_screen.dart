@@ -8,6 +8,7 @@ import 'favorites_screen.dart';
 import '../data/lines_data.dart';
 import '../models/train.dart';
 import '../models/station.dart';
+import '../screens/train_search_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -36,11 +37,9 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _openSearch() {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) => const _SearchSheet(),
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const TrainSearchScreen()),
     );
   }
 
@@ -52,6 +51,18 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       builder: (ctx) => const _NotificationsSheet(),
     );
+  }
+
+  void _onTabTapped(int index) {
+    setState(() => _currentIndex = index);
+
+    if (index == 2) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          context.read<FavoritesProvider>().loadFavorites(AppConfig.offlineUserId);
+        }
+      });
+    }
   }
 
   @override
@@ -106,7 +117,7 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _currentIndex,
-        onTap: (index) => setState(() => _currentIndex = index),
+        onTap: _onTabTapped,
         type: BottomNavigationBarType.fixed,
         selectedItemColor: const Color(0xFF001F54),
         unselectedItemColor: Colors.grey,
@@ -166,7 +177,7 @@ class _HomeScreenState extends State<HomeScreen> {
           }),
           _buildDrawerItem(Icons.favorite_outline, 'Mes Favoris', () {
             Navigator.pop(context);
-            setState(() => _currentIndex = 2);
+            _onTabTapped(2);
           }),
           const Divider(),
           _buildDrawerItem(Icons.notifications_outlined, 'Alertes', () {
@@ -311,8 +322,12 @@ class _HomeTab extends StatelessWidget {
                       'Plan du\nréseau', () => _showNetworkMap(context)),
                 ),
                 Expanded(
-                  child: _buildQuickAction(context, Icons.access_time, 'Horaires',
-                      () => _openHoraires(context)),
+                  child: _buildQuickAction(
+                    context,
+                    Icons.access_time,
+                    'Horaires',
+                    onOpenSearch,
+                  ),
                 ),
                 Expanded(
                   child: _buildQuickAction(context, Icons.notifications_active_outlined,
@@ -436,6 +451,29 @@ class _HomeTab extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 20),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildInfoChip(IconData icon, String label, String value) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF8F9FA),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: const Color(0xFF001F54)),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              '$label: $value',
+              style: const TextStyle(fontSize: 11, color: Color(0xFF001F54)),
+            ),
+          ),
         ],
       ),
     );
@@ -583,124 +621,79 @@ class _HomeTab extends StatelessWidget {
       shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (sheetContext) {
-        return Consumer<FavoritesProvider>(
-          builder: (context, favs, child) {
-            final isFav = favs.isTrainFavorite(id);
-            return Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
+        return Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
                 children: [
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF001F54).withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: const Icon(Icons.train,
-                            color: Color(0xFF001F54), size: 24),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(id,
-                                style: const TextStyle(
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.bold,
-                                    color: Color(0xFF001F54))),
-                            Text(route,
-                                style: const TextStyle(
-                                    color: Colors.grey, fontSize: 13)),
-                          ],
-                        ),
-                      ),
-                      IconButton(
-                        icon: Icon(
-                          isFav ? Icons.favorite : Icons.favorite_border,
-                          color: isFav
-                              ? const Color(0xFFEF4444)
-                              : const Color(0xFF001F54),
-                        ),
-                        onPressed: () async {
-                          final added = await favs.toggleTrainFavorite(
-                            AppConfig.offlineUserId,
-                            id,
-                            route,
-                            dep,
-                            arr,
-                          );
-                          if (sheetContext.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(added
-                                    ? '$id ajouté aux favoris'
-                                    : '$id retiré des favoris'),
-                                behavior: SnackBarBehavior.floating,
-                                duration: const Duration(seconds: 2),
-                              ),
-                            );
-                          }
-                        },
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
                   Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: statusColor.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(status,
-                        style: TextStyle(
-                            color: statusColor, fontWeight: FontWeight.bold)),
-                  ),
-                  const SizedBox(height: 16),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
-                    children: [
-                      _infoChip(Icons.schedule, 'Départ', dep),
-                      const Icon(Icons.arrow_forward, color: Colors.grey),
-                      _infoChip(Icons.flag_outlined, 'Arrivée', arr),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF8F9FA),
+                      color: const Color(0xFF001F54).withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Text(details,
-                        style:
-                            const TextStyle(color: Colors.grey, fontSize: 13)),
+                    child: const Icon(Icons.train,
+                        color: Color(0xFF001F54), size: 24),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(id,
+                            style: const TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
+                                color: Color(0xFF001F54))),
+                        Text(route,
+                            style: const TextStyle(
+                                color: Colors.grey, fontSize: 13)),
+                      ],
+                    ),
+                  ),
                 ],
               ),
-            );
-          },
+              const SizedBox(height: 20),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  color: statusColor.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(status,
+                    style: TextStyle(
+                        color: statusColor, fontWeight: FontWeight.bold)),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: [
+                  _buildInfoChip(Icons.schedule, 'Depart', dep),
+                  const Icon(Icons.arrow_forward, color: Colors.grey),
+                  _buildInfoChip(Icons.flag_outlined, 'Arrivee', arr),
+                ],
+              ),
+              const SizedBox(height: 16),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF8F9FA),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(details,
+                    style:
+                        const TextStyle(color: Colors.grey, fontSize: 13)),
+              ),
+              const SizedBox(height: 12),
+            ],
+          ),
         );
       },
-    );
-  }
-
-  Widget _infoChip(IconData icon, String label, String value) {
-    return Column(
-      children: [
-        Icon(icon, color: const Color(0xFF001F54), size: 20),
-        const SizedBox(height: 4),
-        Text(label, style: const TextStyle(color: Colors.grey, fontSize: 11)),
-        Text(value,
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
-      ],
     );
   }
 
@@ -711,15 +704,7 @@ class _HomeTab extends StatelessWidget {
     );
   }
 
-  void _openHoraires(BuildContext context) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-          builder: (_) => const LiveTrackingScreen(initialTab: 2)),
-    );
-  }
-
-  void _showAlerts(BuildContext context) {
+    void _showAlerts(BuildContext context) {
     showModalBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(
@@ -1003,37 +988,37 @@ class _NetworkMapScreen extends StatelessWidget {
   static const _lines = [
     {
       'name': 'Banlieue Sud',
-      'route': 'Tunis à Erriadh',
+      'route': 'Tunis ↔ Erriadh',
       'color': 0xFF10B981,
       'stations': 18
     },
     {
       'name': 'Grandes Lignes (Gabès)',
-      'route': 'Tunis à Gabès',
+      'route': 'Tunis ↔ Gabès',
       'color': 0xFF3B82F6,
       'stations': 23
     },
     {
       'name': 'Grandes Lignes (Tozeur)',
-      'route': 'Tunis à Tozeur',
+      'route': 'Tunis ↔ Tozeur',
       'color': 0xFF6366F1,
       'stations': 25
     },
     {
       'name': 'Nord-Ouest (Ghardimaou)',
-      'route': 'Tunis à Ghardimaou',
+      'route': 'Tunis ↔ Ghardimaou',
       'color': 0xFFA855F7,
       'stations': 16
     },
     {
       'name': 'Nord-Ouest (Annaba)',
-      'route': 'Tunis à Annaba',
+      'route': 'Tunis ↔ Annaba',
       'color': 0xFF8B5CF6,
       'stations': 18
     },
     {
       'name': 'Ligne Nord (Bizerte)',
-      'route': 'Tunis à Bizerte',
+      'route': 'Tunis ↔ Bizerte',
       'color': 0xFFEF4444,
       'stations': 10
     },

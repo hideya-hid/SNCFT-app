@@ -1,5 +1,6 @@
-import 'package:sqflite/sqflite.dart';
+﻿import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
+
 class DatabaseHelper {
   static final DatabaseHelper instance = DatabaseHelper._internal();
   static Database? _database;
@@ -15,7 +16,6 @@ class DatabaseHelper {
   Future<Database> _initDatabase() async {
     final dbPath = await getDatabasesPath();
     final path = join(dbPath, 'sncft_users.db');
-
     return await openDatabase(
       path,
       version: 2,
@@ -54,19 +54,7 @@ class DatabaseHelper {
         FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
       )
     ''');
-    await db.execute('''
-      CREATE TABLE favorite_trains (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        user_id INTEGER NOT NULL,
-        train_id TEXT NOT NULL,
-        route TEXT NOT NULL,
-        dep TEXT NOT NULL,
-        arr TEXT NOT NULL,
-        FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
-      )
-    ''');
   }
-
 
   // FAVORITES: Stations
   Future<List<Map<String, dynamic>>> getFavoriteStations(int userId) async {
@@ -104,47 +92,6 @@ class DatabaseHelper {
       'favorite_stations',
       where: 'user_id = ? AND name = ?',
       whereArgs: [userId, name],
-    );
-    return results.isNotEmpty;
-  }
-
-  // FAVORITES: Trains
-  Future<List<Map<String, dynamic>>> getFavoriteTrains(int userId) async {
-    final db = await database;
-    return await db.query(
-      'favorite_trains',
-      where: 'user_id = ?',
-      whereArgs: [userId],
-    );
-  }
-
-  Future<int> insertFavoriteTrain(
-      int userId, String trainId, String route, String dep, String arr) async {
-    final db = await database;
-    return await db.insert('favorite_trains', {
-      'user_id': userId,
-      'train_id': trainId,
-      'route': route,
-      'dep': dep,
-      'arr': arr,
-    });
-  }
-
-  Future<int> deleteFavoriteTrain(int userId, String trainId) async {
-    final db = await database;
-    return await db.delete(
-      'favorite_trains',
-      where: 'user_id = ? AND train_id = ?',
-      whereArgs: [userId, trainId],
-    );
-  }
-
-  Future<bool> isFavoriteTrain(int userId, String trainId) async {
-    final db = await database;
-    final results = await db.query(
-      'favorite_trains',
-      where: 'user_id = ? AND train_id = ?',
-      whereArgs: [userId, trainId],
     );
     return results.isNotEmpty;
   }

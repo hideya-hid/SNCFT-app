@@ -1,5 +1,6 @@
-import 'package:flutter/foundation.dart';
+﻿import 'package:flutter/foundation.dart';
 import 'package:socket_io_client/socket_io_client.dart' as socket_io;
+import '../config/app_config.dart';
 import '../models/train.dart';
 
 class LiveGpsService with ChangeNotifier {
@@ -20,6 +21,7 @@ class LiveGpsService with ChangeNotifier {
           .setTransports(['websocket'])
           .enableAutoConnect()
           .enableReconnection()
+          .setExtraHeaders({'x-api-key': AppConfig.apiKey})
           .build(),
     );
 
@@ -39,7 +41,10 @@ class LiveGpsService with ChangeNotifier {
       debugPrint('Erreur de connexion Socket.io : $err');
     });
 
+    // Listen for real-time position updates
     _socket!.on('position_train', _handlePositionPayload);
+
+    // Listen for snapshot of all current positions (for late-connecting clients)
     _socket!.on('positions_snapshot', _handlePositionPayload);
   }
 
